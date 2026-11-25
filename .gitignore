@@ -37,6 +37,9 @@ bower_components
 # Compiled binary addons (https://nodejs.org/api/addons.html)
 build/Release
 
+# Local tools and data (MongoDB portable, db locale)
+.local/
+
 # Dependency directories
 node_modules/
 jspm_packages/
