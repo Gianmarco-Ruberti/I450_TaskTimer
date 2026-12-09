@@ -238,3 +238,6 @@ La séquence est rejouée **à l'identique** après chaque correction (section 8
 | §10 Cette table | — | Reste dans ce fichier (table de travail) |
 | §11 Résultats | 6.3 à 6.8 puis 7 | À remplir après les tests (issues 5 à 8) |
 
+## 11. Résultats
+
+À remplir à la fin de l'étape 4, une fois les tests implémentés (issues 5 à 8) : commandes exécutées, date, version testée, nombre de cas réussis / échoués / bloqués, échecs expliqués par leur anomalie, couverture mesurée et limites.
