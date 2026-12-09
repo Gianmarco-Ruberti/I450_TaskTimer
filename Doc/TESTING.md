@@ -37,3 +37,40 @@ Les tests poursuivent cinq objectifs :
 
 Ces tests servent à décider si une fonctionnalité est conforme ou non, quelles anomalies corriger en priorité, et, en fin de projet, quelles parties de l'application sont fiables et quel risque résiduel reste.
 
+## 3. Périmètre et exclusions
+
+Le périmètre suit le cahier des charges : je couvre ce qui est nécessaire pour vérifier CR-1 à CR-6, plus les deux mesures demandées, performance et sécurité.
+
+### 3.1 Éléments couverts
+
+| Élément | Ce qui est couvert | Exigence / critère |
+|---|---|---|
+| API — lecture | `GET /api/tasks` : 200, tableau JSON vide ou rempli, présence et type des champs de chaque tâche. | CR-1 |
+| API — création | `POST /api/tasks` : 201 avec l'objet créé, 400 sur données invalides, persistance contrôlée par un GET ensuite. | CR-1, CR-2, CR-5 |
+| API — modification | `PUT /api/tasks/:id` : 200 avec l'objet à jour, 400 sur données invalides, 404 sur id inconnu, `createdAt` stable et `updatedAt` actualisé. | CR-1, CR-2, CR-5 |
+| API — suppression | `DELETE /api/tasks/:id` : 204 sans corps, 404 sur id inconnu, tâche réellement absente après la réponse. | CR-1 |
+| API — erreurs | JSON mal formé, identifiant mal formé, erreur interne : 400, 404 ou 500 avec une propriété `error`, sans écriture. | Contrat API |
+| Validation et modèle | `validateTaskPayload()`, champs `title`, `priority` et `description`, refus d'un `createdAt` fourni par le client. | CR-2, CR-5 |
+| Interface — chargement | Liste affichée au montage à partir des données persistées (`onMounted` et GET). | CR-1 |
+| Interface — opérations | Création, édition et suppression : la liste ne change qu'après confirmation du succès de l'API. | CR-1, annexe A |
+| Interface — erreurs et libellés | Messages « Erreur : [message] » sous l'action concernée, priorités Faible / Moyenne / Élevée, libellés français, police et couleurs de la charte. | CR-3, CR-4, CR-6 |
+| Performance | `GET /api/tasks` sous une charge définie : nombre de requêtes, concurrence et volume de données. | PER1, PER2 |
+| Sécurité | Entrée invalide rejetée par l'API, état de la base relevé avant et après la requête. | SEC1, SEC2 |
+
+`GET /api/tasks/:id` ne fait pas partie du périmètre obligatoire du cahier des charges : je l'utilise uniquement comme moyen de contrôle pour constater l'état réel en base après une opération, sans le compter comme fonctionnalité testée.
+
+### 3.2 Exclusions et raisons
+
+| Élément exclu | Raison de l'exclusion |
+|---|---|
+| Authentification, autorisation, gestion de comptes | Absentes de l'application et du cahier des charges : il n'y a ni utilisateur ni droit à tester. |
+| Édition simultanée et conflits d'écriture | L'API ne gère aucune version ; le cas sort du périmètre du module. |
+| Pagination, recherche, tri | Non prévus par le cahier des charges ; les ajouter reviendrait à tester des fonctionnalités inexistantes. |
+| Déploiement, HTTPS, reverse proxy | Hors périmètre du module : l'application tourne en local sur cette machine. |
+| Navigateurs autres que Chrome, mobile et responsive | La charte ne l'exige pas ; les parcours E2E sont joués sur Chrome uniquement. |
+| Panne MongoDB et hypothèse H-04 | Difficile à provoquer de façon reproductible. Une coupure contrôlée de `mongod` est prévue si le temps le permet ; sinon H-04 reste non vérifiée et sera signalée comme telle. |
+| Montée en charge distribuée et stress long | Pas d'outil ni de temps disponible ; la performance se limite au protocole reproductible de la section 6.6 du rapport. |
+| Correction des anomalies | Étape 5 du travail : ce document ne décrit que les tests, les corrections sont traitées dans la section 8 du rapport. |
+
+Ces exclusions ne sont pas des oublis : elles sortent du cadre du module ou ne peuvent pas être reproduites de façon fiable sur cette machine, où Docker est inutilisable et où MongoDB tourne en mode portable.
+
