@@ -139,3 +139,33 @@ Outils écartés et pourquoi :
 
 Conclusion : **une seule dépendance ajoutée** (Playwright, en développement, pour l'E2E). Tout le reste s'appuie sur Node.js 24, MongoDB portable et Chrome déjà présents. Si l'installation de Playwright échoue, les parcours E2E seront déclarés « non exécutés » avec la raison et une preuve manuelle datée, jamais « réussis ».
 
+## 7. Environnement, ressources et jeux de données
+
+Les tests utilisent la même machine et les mêmes versions que la section 2 du rapport :
+
+| Élément | Valeur |
+|---|---|
+| Système | Windows (Git Bash) |
+| Node.js / npm | 24.16.0 / 11.13.0 |
+| MongoDB | 9.0.8 portable, `127.0.0.1:27017` |
+| API | `http://localhost:3000` |
+| Interface | `http://localhost:5173` |
+| Navigateur | Chrome |
+| Base de test | `mongodb://127.0.0.1:27017/tasktimer_test` |
+| Base de démonstration | `mongodb://127.0.0.1:27017/tasktimer` — **jamais utilisée pour un test destructif** |
+
+La base de test est `tasktimer_test`, obtenue en changeant `MONGODB_URI` (variable d'environnement du processus de test, pas de modification de `backend/.env`). Avant chaque campagne, les tâches de test sont supprimées pour repartir d'un état connu, et les données créées portent le préfixe `TEST-` pour rester reconnaissables.
+
+### 7.1 Jeux de données
+
+| Jeu | Contenu | Usage |
+|---|---|---|
+| J-1 | Base vide. | Vérifier que GET renvoie `[]` et qu'une suppression sur un id inconnu ne casse rien. |
+| J-2 | Trois tâches de référence : priorités `low`, `medium` et `high`, une description vide et deux remplies, dates de création à J-3, J-2 et J-1. | Lecture, modification, contrôle de `createdAt` et `updatedAt`. |
+| J-3 | Données invalides : `title` `""`, `"   "` ou absent ; `priority` `1`, `42`, `"urgent"` ou absent ; `description` non-chaîne ; `createdAt` envoyé par le client. | Validation, codes 400 et refus sans écriture. |
+| J-4 | Identifiants : `"abc"` (mal formé) et `0123456789abcdef01234567` (valide mais inconnu). | Contrôle des 400 et des 404. |
+| J-5 | Corps JSON tronqué, par exemple `{"title": "x",` et corps vide. | Gestion des erreurs de parsing (B-08). |
+| J-6 | 100 tâches générées. | Mesure de performance de `GET /api/tasks`. |
+
+Chaque exécution est horodatée et associée à la version testée. Les preuves de la section 3 du rapport ont été produites le 25 novembre 2026 sur la version initiale ; les exécutions de tests reporteront la même information : commande, date, version et résultat.
+
