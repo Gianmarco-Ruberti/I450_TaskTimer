@@ -111,3 +111,31 @@ Les trois niveaux sont volontairement isolés : les tests unitaires n'ouvrent ni
 
 Un cas qui échoue parce que l'application ne respecte pas le cahier des charges est un **résultat**, pas une erreur de test : ces échecs sont conservés et exploités dans la section 7 du rapport.
 
+## 6. Outils retenus et justification
+
+Le choix obéit à deux contraintes : rester dans la stack du projet (Node.js 24, npm) et ne pas ajouter de dépendance inutile, sachant que Docker est inutilisable sur cette machine et que MongoDB tourne en mode portable.
+
+| Outil | Usage | Justification | Dépendance ajoutée |
+|---|---|---|---|
+| `node:test` | Lanceur des tests unitaires et d'intégration | Inclus dans Node.js 24.16.0, donc aucune installation ni configuration ; un seul style de test pour les deux niveaux. | Aucune |
+| `node:assert` | Assertions (code HTTP, corps, champs) | Même module natif, messages d'échec lisibles, rien à maintenir. | Aucune |
+| `fetch` natif | Requêtes HTTP des tests d'intégration, de performance et de sécurité | Disponible dans Node.js, remplace Supertest : je teste la vraie application sur un vrai port, comme le fait le navigateur. | Aucune |
+| `node --experimental-test-coverage` | Couverture des lignes de `backend/src` | Mesure native de `node:test`, évite c8 ou nyc. | Aucune |
+| Playwright (devDependency du `frontend`) | Parcours E2E dans Chrome | Pilote un vrai Chrome, attend les réponses réseau (`waitForResponse`) là où une capture manuelle ne prouve rien. **Seule dépendance ajoutée au projet**, et seulement en développement. | 1 (dev) |
+| `mongod` portable + base `tasktimer_test` | Base des tests d'intégration, de performance et de sécurité | Déjà installé et documenté en section 2 ; pas besoin de `mongodb-memory-server`, donc pas de nouveau paquet. Base séparée = données de démonstration jamais détruites. | Aucune |
+| `curl` | Contrôle ponctuel de l'API et reproduction d'anomalies | Déjà utilisé pour les preuves P-01 à P-09 ; simple et copiable dans le rapport. | Aucune |
+| DevTools de Chrome (onglet Network) | Preuve des requêtes réellement envoyées par l'interface | Montre le `PUT /api/tasks/0` ou le `GET` au lieu du `DELETE` que le code seul ne prouve pas. | Aucune |
+
+Outils écartés et pourquoi :
+
+| Outil écarté | Raison |
+|---|---|
+| Jest, Mocha, Vitest | Dépendances et configuration supplémentaires pour un besoin que `node:test` couvre déjà dans cette version de Node. |
+| Supertest | Doublon du `fetch` natif ; le test sur port réel est plus proche du comportement observé dans le navigateur. |
+| c8 / nyc | `node --experimental-test-coverage` fournit la mesure demandée sans paquet tiers. |
+| k6, Artillery, autocannon | Binaires ou services externes, parfois bloqués par les droits sur cette machine, surdimensionnés pour une mesure locale de 200 requêtes. |
+| Selenium | Exige un driver séparé à maintenir ; Playwright embarque son navigateur et gère les attentes réseau. |
+| Postman / collections exportées | Utile pour explorer, mais non exécutable par une commande `npm test` reproductible. |
+
+Conclusion : **une seule dépendance ajoutée** (Playwright, en développement, pour l'E2E). Tout le reste s'appuie sur Node.js 24, MongoDB portable et Chrome déjà présents. Si l'installation de Playwright échoue, les parcours E2E seront déclarés « non exécutés » avec la raison et une preuve manuelle datée, jamais « réussis ».
+
