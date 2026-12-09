@@ -74,3 +74,24 @@ Le périmètre suit le cahier des charges : je couvre ce qui est nécessaire pou
 
 Ces exclusions ne sont pas des oublis : elles sortent du cadre du module ou ne peuvent pas être reproduites de façon fiable sur cette machine, où Docker est inutilisable et où MongoDB tourne en mode portable.
 
+## 4. Risques, impacts et liens avec les anomalies
+
+Les risques sont classés par impact sur l'utilisateur et sur les données, puis reliés aux anomalies déjà reproduites (section 3.2 du rapport) ou aux hypothèses de la section 3.3. Deux risques commandent tout le reste : R-01 et R-06, parce qu'ils bloquent l'exécution des autres cas.
+
+| ID | Risque et cause probable | Impact | Anomalies | Niveau | Tests prévus |
+|---|---|---|---|---|---|
+| R-01 | Création impossible : `priority` est typé `Number` alors que l'interface envoie `low`, `medium` ou `high` (erreur de cast). | Aucune tâche ne peut être créée, ni par l'API ni par l'interface. | B-02 | Bloquant | Unitaire et intégration, en premier |
+| R-02 | Données invalides acceptées : `validateTaskPayload()` renvoie toujours `true`, et l'interface ne valide rien avant l'envoi. | La base se remplit de tâches sans titre ou à priorité arbitraire. | B-01, B-07, B-12 | Élevé | Intégration et sécurité |
+| R-03 | Toute erreur interne ou de parsing est renvoyée en 200. | Un échec passe pour un succès ; ni l'utilisateur ni un test naïf ne le voient. | B-08 | Élevé | Intégration (JSON mal formé, erreur simulée) |
+| R-04 | Dates serveur non maîtrisées : `createdAt` réécrit, `updatedAt` figé. | L'historique des tâches est faux et une date peut être antidatée. | B-03, B-04 | Moyen | Intégration avec attente de 2 s |
+| R-05 | Id inconnu traité comme un succès (200 `null`, 204 sans suppression). | L'utilisateur croit avoir modifié ou supprimé une tâche qui n'existe pas. | B-05, B-06 | Moyen | Intégration |
+| R-06 | Interface vide au chargement : aucun GET au montage. | L'application paraît inutilisable alors que les données existent. | B-09 | Bloquant | E2E |
+| R-07 | Succès affiché sans persistance : création optimiste, index au lieu de l'`_id`, GET au lieu de DELETE. | Saisie perdue et fausse confiance dans la liste affichée. | B-11, B-13, B-14 | Élevé | E2E puis contrôle de l'API |
+| R-08 | Aucun message d'erreur exploitable : `#errors` n'est rempli que sur une exception réseau. | L'utilisateur ne sait pas que l'opération a échoué ni quoi corriger. | B-15 | Élevé | E2E en création et en édition |
+| R-09 | Interface non conforme : libellés anglais, priorités brutes, Times 12 px, boutons verts, bouton « Create task » trompeur qui recharge la liste. | CR-3 et CR-6 non respectées ; l'interface est refusée à la recette. | B-10, B-16, B-17 | Moyen | E2E et inspection des styles |
+| R-10 | Hypothèses non vérifiées : erreur avalée par DELETE, liste non rafraîchie après un POST, priorité sans liste de valeurs. | Une anomalie peut passer entre les mailles du filet. | H-04, H-05, H-07 | Moyen | Cas dédiés ou statut « non vérifiée » justifié |
+
+Note : le tableau 4.4 du rapport ne rattachait pas encore B-10 et B-12 à un risque ; elles sont ajoutées ici à R-09 et R-02 pour qu'aucune anomalie ne reste orpheline, et le tableau du rapport doit être aligné.
+
+R-01 et R-06 passent en premier parce qu'ils bloquent les autres cas : tant que la création répond 500 et que la liste ne se charge pas, les parcours de modification et de suppression ne peuvent pas être exécutés de bout en bout. Cette priorisation est reprise dans l'ordre d'exécution de la section 8 de ce document.
+
