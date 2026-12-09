@@ -185,3 +185,32 @@ Justification en une phrase : les tests unitaires d'abord parce qu'ils sont inst
 
 La séquence est rejouée **à l'identique** après chaque correction (section 8 du rapport), dans le même ordre, pour que la comparaison avant/après porte sur les mêmes cas et les mêmes données.
 
+## 9. Critères d'entrée et de sortie
+
+### 9.1 Critères d'entrée (tous nécessaires)
+
+- MongoDB, backend et frontend démarrés ; `GET http://localhost:3000/api/tasks` répond 200 ;
+- `MONGODB_URI` pointe sur `tasktimer_test` et la base est remise à zéro avec le jeu de données voulu ;
+- les tests sont écrits, exécutables par une commande npm et la version testée (commit) est notée ;
+- les résultats de la version initiale sont conservés avant toute correction.
+
+### 9.2 Critères de sortie et seuils mesurables
+
+| Critère | Seuil mesurable | Vérification |
+|---|---|---|
+| Exécution | 100 % des cas TC-xx exécutés au moins une fois sur la version initiale ; aucun cas « non exécuté » sans justification écrite. | Journal d'exécution et section 7 du rapport |
+| Minimum imposé | Au moins 3 tests unitaires de validation, 3 tests d'intégration (valide, invalide, erreur attendue), 2 parcours E2E (succès et erreur), 1 test de performance et 1 test de sécurité, tous exécutables. | Scripts npm et section 6 du rapport |
+| Traçabilité | Chaque anomalie B-01 à B-17 est reliée à au moins un cas TC-xx, ou déclarée non vérifiée avec sa raison. | Tableau de traçabilité, section 7 du rapport |
+| Après correction | 100 % des cas liés à une anomalie corrigée réussissent ; aucune anomalie bloquante ou élevée ne reste ouverte. | Retests et section 8 du rapport |
+| Non-régression | Aucun cas réussi avant correction n'échoue après ; taux de réussite global supérieur ou égal à 95 %. | Comparaison des deux exécutions |
+| Performance | p95 de `GET /api/tasks` inférieur à **200 ms** pour **200 requêtes**, concurrence **10** et **100 tâches**, avec **0 erreur HTTP** ; seuil annoncé avant la mesure. | Mesures de la section 6.6 du rapport |
+| Couverture de code | Mesurée et reportée ; objectif indicatif de 80 % des lignes de `backend/src`, sans confondre couverture et qualité. | Rapport de couverture |
+| Preuves | Pour chaque type de test : commande, date, version testée, résultat et statut, conservés. | Section 6.8 du rapport |
+
+### 9.3 Règles de conduite
+
+- Un cas qui ne peut pas être exécuté à cause d'une anomalie bloquante est marqué **« bloqué »** avec sa cause, jamais « réussi ».
+- Si un seuil n'est pas atteint, l'écart est analysé et expliqué : il n'est ni masqué ni contourné en modifiant le test.
+- Un test ne s'adapte pas à un bug : c'est le code qui s'adapte au cahier des charges.
+- Aucun test destructif ne s'exécute sur la base `tasktimer`.
+
