@@ -214,3 +214,27 @@ La séquence est rejouée **à l'identique** après chaque correction (section 8
 - Un test ne s'adapte pas à un bug : c'est le code qui s'adapte au cahier des charges.
 - Aucun test destructif ne s'exécute sur la base `tasktimer`.
 
+## 10. Correspondance avec le rapport
+
+| Bloc de ce document | Chapitre du rapport (`Doc/Rapport.docx`) | État dans le rapport |
+|---|---|---|
+| Métadonnées du tableau initial | — | Reste dans ce fichier (en-tête du rapport à la place) |
+| §1 Objet et principe | 4.1 Objectifs (introduction) | Déjà rédigé, identique |
+| §2 Objectifs | 4.1 Objectifs | Déjà rédigé |
+| §3.1 Éléments couverts | 4.2 Périmètre (tableau 4.1) | Déjà rédigé |
+| §3.2 Exclusions et raisons | 4.2 Exclusions (tableau 4.2) | Déjà rédigé |
+| §4 Tableau R-01 à R-10 | 4.4 (tableau 4.4) | Déjà rédigé — B-10 (R-09) et B-12 (R-02) désormais rattachées |
+| §4 Paragraphe de priorisation R-01 / R-06 | 4.4 (fin de chapitre) et 5.1 | Déjà en 4.4, repris et développé en 5.1 |
+| §5 Niveaux et types de tests | 4.3 (tableau 4.3) | Déjà rédigé |
+| §6 Outils retenus et outils écartés | 5.2 Outils et justification | Écrit : outils retenus, outils écartés, conclusion |
+| §7 Environnement, base `tasktimer_test`, jeux J-1 à J-6 | 4.5 (tableau 4.5) | Déjà rédigé |
+| §8 Ordre d'exécution en 7 étapes | 5.3 Ordre d'exécution et justification | Écrit : 7 étapes numérotées |
+| §8 Justification de chaque étape | 5.1 et 5.3 | Écrit en 5.1 et 5.3 |
+| §9.1 Critères d'entrée | 4.6 (tableau 4.6) | Déjà rédigé |
+| §9.2 Critères de sortie et seuils | 4.6 (tableau 4.6) | Déjà rédigé |
+| §9.3 Règles de conduite | 4.6 (fin de chapitre) | Déjà rédigé |
+| — (matière : §3.1, §7, §9.2) | 5.4 Scénarios CRUD, erreurs et limites | Écrit : scénarios S-01 à S-16 |
+| — (matière : §7 jeux J-1 à J-6, §9.2 seuils) | 5.5 Cas TC-xx et conditions de réussite | Écrit : TC-01 à TC-24, au moins un cas par anomalie B-01 à B-17 |
+| §10 Cette table | — | Reste dans ce fichier (table de travail) |
+| §11 Résultats | 6.3 à 6.8 puis 7 | À remplir après les tests (issues 5 à 8) |
+
