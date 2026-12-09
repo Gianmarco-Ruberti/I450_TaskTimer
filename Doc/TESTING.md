@@ -1,8 +1,8 @@
-# TaskTimer — Concept et stratégie de test
+# TaskTimer - Concept et stratégie de test
 
 | Élément | Valeur |
 |---|---|
-| Projet | TaskTimer — module 450 (`S-450-01`) |
+| Projet | TaskTimer - module 450 (`S-450-01`) |
 | Auteur | Gianmarco Ruberti |
 | Version du document | 0.1 |
 | Date | 9 décembre 2026 |
@@ -10,13 +10,13 @@
 | Documents de référence | `Doc/S-450-01_Cahier_des_charges_TaskTimer.pdf` (CR-1 à CR-6, contrat API, charte UI), `Doc/S-P450_Grille_evaluation_TaskTimer.pdf` |
 | État | Concept et stratégie rédigés. **Aucun test n'est encore implémenté** : les issues 5 à 8 restent à faire. Ce document est repris dans les sections 4 et 5 du rapport. |
 
-Ce document décrit *ce qui* doit être vérifié, *pourquoi* et *dans quel ordre*, avant d'écrire la moindre ligne de test. L'implémentation et les résultats sont décrits en section 6 du rapport et seront ajoutés ici à la fin (section « Résultats »).
+Ce document décrit *ce qui* doit être vérifié, *pourquoi* et *dans quel ordre*, avant d'écrire la moindre ligne de test. L'implémentation et les résultats sont décrits en section 6 du rapport et seront ajoutés ici à la fin (section " Résultats ").
 
 ---
 
 ## 1. Objet et principe
 
-Aucun test n'existe encore dans le projet : cette section décrit le concept que je vais appliquer. Chaque test doit répondre à une question précise et non à vérifier que « ça marche » : il compare un comportement attendu, tiré du cahier des charges ou du contrat API, à un comportement observé et conservé comme preuve.
+Aucun test n'existe encore dans le projet : cette section décrit le concept que je vais appliquer. Chaque test doit répondre à une question précise et non à vérifier que " ça marche " : il compare un comportement attendu, tiré du cahier des charges ou du contrat API, à un comportement observé et conservé comme preuve.
 
 Un test n'est donc valide que s'il indique, pour chaque cas :
 
@@ -45,15 +45,15 @@ Le périmètre suit le cahier des charges : je couvre ce qui est nécessaire pou
 
 | Élément | Ce qui est couvert | Exigence / critère |
 |---|---|---|
-| API — lecture | `GET /api/tasks` : 200, tableau JSON vide ou rempli, présence et type des champs de chaque tâche. | CR-1 |
-| API — création | `POST /api/tasks` : 201 avec l'objet créé, 400 sur données invalides, persistance contrôlée par un GET ensuite. | CR-1, CR-2, CR-5 |
-| API — modification | `PUT /api/tasks/:id` : 200 avec l'objet à jour, 400 sur données invalides, 404 sur id inconnu, `createdAt` stable et `updatedAt` actualisé. | CR-1, CR-2, CR-5 |
-| API — suppression | `DELETE /api/tasks/:id` : 204 sans corps, 404 sur id inconnu, tâche réellement absente après la réponse. | CR-1 |
-| API — erreurs | JSON mal formé, identifiant mal formé, erreur interne : 400, 404 ou 500 avec une propriété `error`, sans écriture. | Contrat API |
+| API - lecture | `GET /api/tasks` : 200, tableau JSON vide ou rempli, présence et type des champs de chaque tâche. | CR-1 |
+| API - création | `POST /api/tasks` : 201 avec l'objet créé, 400 sur données invalides, persistance contrôlée par un GET ensuite. | CR-1, CR-2, CR-5 |
+| API - modification | `PUT /api/tasks/:id` : 200 avec l'objet à jour, 400 sur données invalides, 404 sur id inconnu, `createdAt` stable et `updatedAt` actualisé. | CR-1, CR-2, CR-5 |
+| API - suppression | `DELETE /api/tasks/:id` : 204 sans corps, 404 sur id inconnu, tâche réellement absente après la réponse. | CR-1 |
+| API - erreurs | JSON mal formé, identifiant mal formé, erreur interne : 400, 404 ou 500 avec une propriété `error`, sans écriture. | Contrat API |
 | Validation et modèle | `validateTaskPayload()`, champs `title`, `priority` et `description`, refus d'un `createdAt` fourni par le client. | CR-2, CR-5 |
-| Interface — chargement | Liste affichée au montage à partir des données persistées (`onMounted` et GET). | CR-1 |
-| Interface — opérations | Création, édition et suppression : la liste ne change qu'après confirmation du succès de l'API. | CR-1, annexe A |
-| Interface — erreurs et libellés | Messages « Erreur : [message] » sous l'action concernée, priorités Faible / Moyenne / Élevée, libellés français, police et couleurs de la charte. | CR-3, CR-4, CR-6 |
+| Interface - chargement | Liste affichée au montage à partir des données persistées (`onMounted` et GET). | CR-1 |
+| Interface - opérations | Création, édition et suppression : la liste ne change qu'après confirmation du succès de l'API. | CR-1, annexe A |
+| Interface - erreurs et libellés | Messages " Erreur : [message] " sous l'action concernée, priorités Faible / Moyenne / Élevée, libellés français, police et couleurs de la charte. | CR-3, CR-4, CR-6 |
 | Performance | `GET /api/tasks` sous une charge définie : nombre de requêtes, concurrence et volume de données. | PER1, PER2 |
 | Sécurité | Entrée invalide rejetée par l'API, état de la base relevé avant et après la requête. | SEC1, SEC2 |
 
@@ -88,8 +88,8 @@ Les risques sont classés par impact sur l'utilisateur et sur les données, puis
 | R-06 | Interface vide au chargement : aucun GET au montage. | L'application paraît inutilisable alors que les données existent. | B-09 | Bloquant | E2E |
 | R-07 | Succès affiché sans persistance : création optimiste, index au lieu de l'`_id`, GET au lieu de DELETE. | Saisie perdue et fausse confiance dans la liste affichée. | B-11, B-13, B-14 | Élevé | E2E puis contrôle de l'API |
 | R-08 | Aucun message d'erreur exploitable : `#errors` n'est rempli que sur une exception réseau. | L'utilisateur ne sait pas que l'opération a échoué ni quoi corriger. | B-15 | Élevé | E2E en création et en édition |
-| R-09 | Interface non conforme : libellés anglais, priorités brutes, Times 12 px, boutons verts, bouton « Create task » trompeur qui recharge la liste. | CR-3 et CR-6 non respectées ; l'interface est refusée à la recette. | B-10, B-16, B-17 | Moyen | E2E et inspection des styles |
-| R-10 | Hypothèses non vérifiées : erreur avalée par DELETE, liste non rafraîchie après un POST, priorité sans liste de valeurs. | Une anomalie peut passer entre les mailles du filet. | H-04, H-05, H-07 | Moyen | Cas dédiés ou statut « non vérifiée » justifié |
+| R-09 | Interface non conforme : libellés anglais, priorités brutes, Times 12 px, boutons verts, bouton " Create task " trompeur qui recharge la liste. | CR-3 et CR-6 non respectées ; l'interface est refusée à la recette. | B-10, B-16, B-17 | Moyen | E2E et inspection des styles |
+| R-10 | Hypothèses non vérifiées : erreur avalée par DELETE, liste non rafraîchie après un POST, priorité sans liste de valeurs. | Une anomalie peut passer entre les mailles du filet. | H-04, H-05, H-07 | Moyen | Cas dédiés ou statut " non vérifiée " justifié |
 
 Note : le tableau 4.4 du rapport ne rattachait pas encore B-10 et B-12 à un risque ; elles sont ajoutées ici à R-09 et R-02 pour qu'aucune anomalie ne reste orpheline, et le tableau du rapport doit être aligné.
 
@@ -137,7 +137,7 @@ Outils écartés et pourquoi :
 | Selenium | Exige un driver séparé à maintenir ; Playwright embarque son navigateur et gère les attentes réseau. |
 | Postman / collections exportées | Utile pour explorer, mais non exécutable par une commande `npm test` reproductible. |
 
-Conclusion : **une seule dépendance ajoutée** (Playwright, en développement, pour l'E2E). Tout le reste s'appuie sur Node.js 24, MongoDB portable et Chrome déjà présents. Si l'installation de Playwright échoue, les parcours E2E seront déclarés « non exécutés » avec la raison et une preuve manuelle datée, jamais « réussis ».
+Conclusion : **une seule dépendance ajoutée** (Playwright, en développement, pour l'E2E). Tout le reste s'appuie sur Node.js 24, MongoDB portable et Chrome déjà présents. Si l'installation de Playwright échoue, les parcours E2E seront déclarés " non exécutés " avec la raison et une preuve manuelle datée, jamais " réussis ".
 
 ## 7. Environnement, ressources et jeux de données
 
@@ -152,7 +152,7 @@ Les tests utilisent la même machine et les mêmes versions que la section 2 du 
 | Interface | `http://localhost:5173` |
 | Navigateur | Chrome |
 | Base de test | `mongodb://127.0.0.1:27017/tasktimer_test` |
-| Base de démonstration | `mongodb://127.0.0.1:27017/tasktimer` — **jamais utilisée pour un test destructif** |
+| Base de démonstration | `mongodb://127.0.0.1:27017/tasktimer` - **jamais utilisée pour un test destructif** |
 
 La base de test est `tasktimer_test`, obtenue en changeant `MONGODB_URI` (variable d'environnement du processus de test, pas de modification de `backend/.env`). Avant chaque campagne, les tâches de test sont supprimées pour repartir d'un état connu, et les données créées portent le préfixe `TEST-` pour rester reconnaissables.
 
@@ -173,13 +173,13 @@ Chaque exécution est horodatée et associée à la version testée. Les preuves
 
 L'ordre suit le risque et les dépendances : on commence par ce qui est rapide et n'attend rien, puis par ce qui bloque le reste.
 
-1. **Préparation** — MongoDB, backend et frontend démarrés ; `GET /api/tasks` répond 200 ; `MONGODB_URI` pointe sur `tasktimer_test` ; base remise à zéro ; commit noté.
-2. **Tests unitaires de validation** (R-02) — aucun accès base ni réseau, quelques secondes, et ils expliquent la cause du 500 de création avant même de lancer l'API.
-3. **Intégration : création et erreurs** (R-01, R-03) — les deux risques les plus graves ; tant que la création renvoie 500, tout le reste du CRUD est bloqué, donc ce sont les premiers résultats à obtenir.
-4. **Intégration : dates, ids inconnus, modification et suppression** (R-04, R-05, H-04) — s'appuient sur les tâches créées à l'étape 3 ou sur le jeu J-2 ; l'attente de 2 s y est nécessaire pour distinguer `createdAt` et `updatedAt`.
-5. **E2E** (R-06, R-07, R-08, R-09, B-10, B-12) — en dernier parmi les tests fonctionnels, car un parcours d'interface n'a de sens que si l'API répond correctement et si la liste se charge au montage.
-6. **Performance** (PER1, PER2) — sur le jeu J-6, une fois la lecture stabilisée : mesurer un `GET` dont le format de réponse va encore changer n'aurait aucune valeur.
-7. **Sécurité** (SEC1, SEC2) — entrée invalide et relevé de la base avant/après ; exécuté après la validation pour montrer le refus réel, puis rejoué à l'identique après correction.
+1. **Préparation** - MongoDB, backend et frontend démarrés ; `GET /api/tasks` répond 200 ; `MONGODB_URI` pointe sur `tasktimer_test` ; base remise à zéro ; commit noté.
+2. **Tests unitaires de validation** (R-02) - aucun accès base ni réseau, quelques secondes, et ils expliquent la cause du 500 de création avant même de lancer l'API.
+3. **Intégration : création et erreurs** (R-01, R-03) - les deux risques les plus graves ; tant que la création renvoie 500, tout le reste du CRUD est bloqué, donc ce sont les premiers résultats à obtenir.
+4. **Intégration : dates, ids inconnus, modification et suppression** (R-04, R-05, H-04) - s'appuient sur les tâches créées à l'étape 3 ou sur le jeu J-2 ; l'attente de 2 s y est nécessaire pour distinguer `createdAt` et `updatedAt`.
+5. **E2E** (R-06, R-07, R-08, R-09, B-10, B-12) - en dernier parmi les tests fonctionnels, car un parcours d'interface n'a de sens que si l'API répond correctement et si la liste se charge au montage.
+6. **Performance** (PER1, PER2) - sur le jeu J-6, une fois la lecture stabilisée : mesurer un `GET` dont le format de réponse va encore changer n'aurait aucune valeur.
+7. **Sécurité** (SEC1, SEC2) - entrée invalide et relevé de la base avant/après ; exécuté après la validation pour montrer le refus réel, puis rejoué à l'identique après correction.
 
 Justification en une phrase : les tests unitaires d'abord parce qu'ils sont instantanés et sans dépendance ; les risques R-01 et R-03 ensuite parce qu'ils bloquent le reste ; l'E2E après l'API parce qu'il dépend d'elle ; performance et sécurité en dernier parce qu'elles mesurent un comportement qui doit déjà être stable.
 
@@ -198,7 +198,7 @@ La séquence est rejouée **à l'identique** après chaque correction (section 8
 
 | Critère | Seuil mesurable | Vérification |
 |---|---|---|
-| Exécution | 100 % des cas TC-xx exécutés au moins une fois sur la version initiale ; aucun cas « non exécuté » sans justification écrite. | Journal d'exécution et section 7 du rapport |
+| Exécution | 100 % des cas TC-xx exécutés au moins une fois sur la version initiale ; aucun cas " non exécuté " sans justification écrite. | Journal d'exécution et section 7 du rapport |
 | Minimum imposé | Au moins 3 tests unitaires de validation, 3 tests d'intégration (valide, invalide, erreur attendue), 2 parcours E2E (succès et erreur), 1 test de performance et 1 test de sécurité, tous exécutables. | Scripts npm et section 6 du rapport |
 | Traçabilité | Chaque anomalie B-01 à B-17 est reliée à au moins un cas TC-xx, ou déclarée non vérifiée avec sa raison. | Tableau de traçabilité, section 7 du rapport |
 | Après correction | 100 % des cas liés à une anomalie corrigée réussissent ; aucune anomalie bloquante ou élevée ne reste ouverte. | Retests et section 8 du rapport |
@@ -209,7 +209,7 @@ La séquence est rejouée **à l'identique** après chaque correction (section 8
 
 ### 9.3 Règles de conduite
 
-- Un cas qui ne peut pas être exécuté à cause d'une anomalie bloquante est marqué **« bloqué »** avec sa cause, jamais « réussi ».
+- Un cas qui ne peut pas être exécuté à cause d'une anomalie bloquante est marqué **" bloqué "** avec sa cause, jamais " réussi ".
 - Si un seuil n'est pas atteint, l'écart est analysé et expliqué : il n'est ni masqué ni contourné en modifiant le test.
 - Un test ne s'adapte pas à un bug : c'est le code qui s'adapte au cahier des charges.
 - Aucun test destructif ne s'exécute sur la base `tasktimer`.
@@ -218,12 +218,12 @@ La séquence est rejouée **à l'identique** après chaque correction (section 8
 
 | Bloc de ce document | Chapitre du rapport (`Doc/Rapport.docx`) | État dans le rapport |
 |---|---|---|
-| Métadonnées du tableau initial | — | Reste dans ce fichier (en-tête du rapport à la place) |
+| Métadonnées du tableau initial | - | Reste dans ce fichier (en-tête du rapport à la place) |
 | §1 Objet et principe | 4.1 Objectifs (introduction) | Déjà rédigé, identique |
 | §2 Objectifs | 4.1 Objectifs | Déjà rédigé |
 | §3.1 Éléments couverts | 4.2 Périmètre (tableau 4.1) | Déjà rédigé |
 | §3.2 Exclusions et raisons | 4.2 Exclusions (tableau 4.2) | Déjà rédigé |
-| §4 Tableau R-01 à R-10 | 4.4 (tableau 4.4) | Déjà rédigé — B-10 (R-09) et B-12 (R-02) désormais rattachées |
+| §4 Tableau R-01 à R-10 | 4.4 (tableau 4.4) | Déjà rédigé - B-10 (R-09) et B-12 (R-02) désormais rattachées |
 | §4 Paragraphe de priorisation R-01 / R-06 | 4.4 (fin de chapitre) et 5.1 | Déjà en 4.4, repris et développé en 5.1 |
 | §5 Niveaux et types de tests | 4.3 (tableau 4.3) | Déjà rédigé |
 | §6 Outils retenus et outils écartés | 5.2 Outils et justification | Écrit : outils retenus, outils écartés, conclusion |
@@ -233,9 +233,9 @@ La séquence est rejouée **à l'identique** après chaque correction (section 8
 | §9.1 Critères d'entrée | 4.6 (tableau 4.6) | Déjà rédigé |
 | §9.2 Critères de sortie et seuils | 4.6 (tableau 4.6) | Déjà rédigé |
 | §9.3 Règles de conduite | 4.6 (fin de chapitre) | Déjà rédigé |
-| — (matière : §3.1, §7, §9.2) | 5.4 Scénarios CRUD, erreurs et limites | Écrit : scénarios S-01 à S-16 |
-| — (matière : §7 jeux J-1 à J-6, §9.2 seuils) | 5.5 Cas TC-xx et conditions de réussite | Écrit : TC-01 à TC-24, au moins un cas par anomalie B-01 à B-17 |
-| §10 Cette table | — | Reste dans ce fichier (table de travail) |
+| - (matière : §3.1, §7, §9.2) | 5.4 Scénarios CRUD, erreurs et limites | Écrit : scénarios S-01 à S-16 |
+| - (matière : §7 jeux J-1 à J-6, §9.2 seuils) | 5.5 Cas TC-xx et conditions de réussite | Écrit : TC-01 à TC-24, au moins un cas par anomalie B-01 à B-17 |
+| §10 Cette table | - | Reste dans ce fichier (table de travail) |
 | §11 Résultats | 6.3 à 6.8 puis 7 | À remplir après les tests (issues 5 à 8) |
 
 ## 11. Résultats
