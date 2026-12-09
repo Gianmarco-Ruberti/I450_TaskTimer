@@ -169,3 +169,19 @@ La base de test est `tasktimer_test`, obtenue en changeant `MONGODB_URI` (variab
 
 Chaque exécution est horodatée et associée à la version testée. Les preuves de la section 3 du rapport ont été produites le 25 novembre 2026 sur la version initiale ; les exécutions de tests reporteront la même information : commande, date, version et résultat.
 
+## 8. Ordre d'exécution et justification
+
+L'ordre suit le risque et les dépendances : on commence par ce qui est rapide et n'attend rien, puis par ce qui bloque le reste.
+
+1. **Préparation** — MongoDB, backend et frontend démarrés ; `GET /api/tasks` répond 200 ; `MONGODB_URI` pointe sur `tasktimer_test` ; base remise à zéro ; commit noté.
+2. **Tests unitaires de validation** (R-02) — aucun accès base ni réseau, quelques secondes, et ils expliquent la cause du 500 de création avant même de lancer l'API.
+3. **Intégration : création et erreurs** (R-01, R-03) — les deux risques les plus graves ; tant que la création renvoie 500, tout le reste du CRUD est bloqué, donc ce sont les premiers résultats à obtenir.
+4. **Intégration : dates, ids inconnus, modification et suppression** (R-04, R-05, H-04) — s'appuient sur les tâches créées à l'étape 3 ou sur le jeu J-2 ; l'attente de 2 s y est nécessaire pour distinguer `createdAt` et `updatedAt`.
+5. **E2E** (R-06, R-07, R-08, R-09, B-10, B-12) — en dernier parmi les tests fonctionnels, car un parcours d'interface n'a de sens que si l'API répond correctement et si la liste se charge au montage.
+6. **Performance** (PER1, PER2) — sur le jeu J-6, une fois la lecture stabilisée : mesurer un `GET` dont le format de réponse va encore changer n'aurait aucune valeur.
+7. **Sécurité** (SEC1, SEC2) — entrée invalide et relevé de la base avant/après ; exécuté après la validation pour montrer le refus réel, puis rejoué à l'identique après correction.
+
+Justification en une phrase : les tests unitaires d'abord parce qu'ils sont instantanés et sans dépendance ; les risques R-01 et R-03 ensuite parce qu'ils bloquent le reste ; l'E2E après l'API parce qu'il dépend d'elle ; performance et sécurité en dernier parce qu'elles mesurent un comportement qui doit déjà être stable.
+
+La séquence est rejouée **à l'identique** après chaque correction (section 8 du rapport), dans le même ordre, pour que la comparaison avant/après porte sur les mêmes cas et les mêmes données.
+
