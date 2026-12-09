@@ -95,3 +95,19 @@ Note : le tableau 4.4 du rapport ne rattachait pas encore B-10 et B-12 à un ris
 
 R-01 et R-06 passent en premier parce qu'ils bloquent les autres cas : tant que la création répond 500 et que la liste ne se charge pas, les parcours de modification et de suppression ne peuvent pas être exécutés de bout en bout. Cette priorisation est reprise dans l'ordre d'exécution de la section 8 de ce document.
 
+## 5. Niveaux et types de tests
+
+Je prévois trois niveaux automatisés et deux mesures complémentaires. Chaque niveau répond à une question différente : le test unitaire dit si la règle de validation est juste, le test d'intégration dit si l'API respecte le contrat, le test E2E dit si l'utilisateur obtient le résultat annoncé.
+
+| Niveau | Cible et périmètre | Ce que le test prouve | Isolation et environnement | Minimum imposé |
+|---|---|---|---|---|
+| Unitaire | `validateTaskPayload()` et les règles de validation du titre, de la priorité et de la description. | La règle accepte ou refuse correctement, avec un refus explicite, sans dépendre de la base, du réseau ou de l'interface. | Aucun accès à MongoDB, à HTTP ni à Vue ; exécution en quelques secondes. | Au moins 3 tests |
+| Intégration API | Les cinq routes de `src/routes/tasks.js` sur l'application Express complète, avec le service et le modèle réels. | Le code HTTP, le corps JSON et l'effet réel en base correspondent au contrat API. | Base `tasktimer_test` dédiée, remise à zéro avant la campagne. | Au moins 3 tests : valide, invalide, erreur attendue |
+| E2E | Parcours dans `App.vue` : chargement, création, édition, suppression et erreur. | L'utilisateur obtient le résultat annoncé et la liste reste fidèle aux données persistées. | Chrome, interface 5173, API 3000 et MongoDB ; aucun accès direct à la base pendant le parcours. | Au moins 2 parcours : un succès, une erreur |
+| Performance | `GET /api/tasks` avec un volume, un nombre de requêtes et une concurrence définis. | Le temps de réponse et le taux d'erreur restent sous le seuil annoncé avant la mesure. | Même environnement local, protocole reproductible et documenté. | 1 test |
+| Sécurité | Entrée invalide envoyée à l'API (titre vide, priorité hors liste, JSON mal formé). | La requête est rejetée et aucune donnée n'est créée ni modifiée. | Base de test, état relevé avant et après la requête. | 1 test |
+
+Les trois niveaux sont volontairement isolés : les tests unitaires n'ouvrent ni connexion MongoDB ni socket HTTP ; les tests d'intégration utilisent `tasktimer_test` et jamais la base de démonstration `tasktimer` ; les parcours E2E passent par l'interface et ne trichent pas en appelant l'API directement.
+
+Un cas qui échoue parce que l'application ne respecte pas le cahier des charges est un **résultat**, pas une erreur de test : ces échecs sont conservés et exploités dans la section 7 du rapport.
+
