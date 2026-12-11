@@ -22,3 +22,8 @@ Date,Auteur,Commit,Type,Description,Temps,État,Fichiers,Activités planifiées,
 "09/12/2026","Gianmarco-Ruberti","7a7c22e3","Documentation (testing)","aligner la correspondance avec le rapport","[17]","[DONE]","Doc/TESTING.md","","","","","",""
 "09/12/2026","Gianmarco-Ruberti","839e2583","Documentation (testing)","réserver la section des résultats","[2]","[DONE]","Doc/TESTING.md","","","","","",""
 "09/12/2026","Gianmarco-Ruberti","2ef2d7cc","Documentation (rapport)","écrire le chapitre 5 et aligner le tableau 4.4","[52]","[DONE]","Doc/Rapport.docx","","","","","",""
+"09/12/2026","Gianmarco-Ruberti","e717ff55","Documentation (jdt)","jdt du 09.12.2026","[0]","[DONE]","AGENTS.md ; Doc/Rapport.docx ; Doc/TESTING.md ; Doc/journal_de_travail.csv","","","","","",""
+"11/12/2026","Gianmarco-Ruberti","aa739ff3","Documentation (Rapport /Testing)","#10 à #12 de TESTING.md (recopier 16 scénarios + 24 cas depuis le rapport en tableaux Markdown), Traçabilité B->TC (vérifier 17 anomalies, 24 cas)","[130]","[DONE]","Doc/Rapport.docx ; Doc/TESTING.md","","","","","",""
+"11/12/2026","Gianmarco-Ruberti","3eb2d940","Test (backend)","couvrir validateTaskPayload avec node:test","[34min]","[DONE]","backend/package.json ; backend/test/validation.test.js","","","","","",""
+"11/12/2026","Gianmarco-Ruberti","ba3fe06f","Documentation (testing)","consigner les résultats des tests unitaires","[12min]","[DONE]","Doc/TESTING.md","","","","","",""
+"11/12/2026","Gianmarco-Ruberti","168bbd5a","Documentation (rapport)","rédiger les sections 6.1 à 6.3 et la preuve 6.8","[15min]","[DONE]","Doc/Rapport.docx","","","","","",""
