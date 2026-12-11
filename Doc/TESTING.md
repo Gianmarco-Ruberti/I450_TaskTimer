@@ -214,7 +214,87 @@ La séquence est rejouée **à l'identique** après chaque correction (section 8
 - Un test ne s'adapte pas à un bug : c'est le code qui s'adapte au cahier des charges.
 - Aucun test destructif ne s'exécute sur la base `tasktimer`.
 
-## 10. Correspondance avec le rapport
+## 10. Scénarios et cas de test
+
+Les scénarios regroupent les cas de même nature (§10.1) ; le tableau du §10.2 donne un cas par ligne, avec l'exigence et le risque visés, l'anomalie liée, le niveau et la priorité, les préconditions et les données, les étapes, le résultat attendu, puis les colonnes prévues pour l'observé, le statut et la preuve. Le §10.3 clôt la condition de sortie : chaque anomalie B-01 à B-17 est reliée à au moins un cas TC-xx.
+
+Ces tableaux reprennent à l'identique les tableaux 5.4 et 5.5 du rapport : ce document est le miroir de travail du chapitre 5, le rapport reste la source de vérité. Tous les cas sont au statut **non exécuté** tant que les tests ne sont pas implémentés (issues 5 à 8) ; aucun ne peut être déclaré réussi sans une exécution datée et sa preuve.
+
+### 10.1 Scénarios S-01 à S-16
+
+| Scénario | Ce qui est vérifié | Données | Cas |
+|---|---|---|---|
+| S-01 Lecture d'une base vide | 200 et tableau vide, sans erreur | J-1 | TC-08 |
+| S-02 Lecture de trois tâches | 200, trois éléments, champs et types conformes | J-2 | TC-09 |
+| S-03 Création valide | 201, objet complet, persistance confirmée par un GET | J-2 | TC-05 |
+| S-04 Création invalide | 400 avec error, aucune écriture en base | J-3 | TC-06, TC-07 |
+| S-05 Modification valide | 200, valeurs à jour, createdAt stable, updatedAt actualisé | J-2 | TC-10 |
+| S-06 Modification invalide ou identifiant inconnu | 400 ou 404 avec error, tâche inchangée | J-3, J-4 | TC-11, TC-12, TC-15 |
+| S-07 Suppression | 204 sans corps, tâche absente ensuite, 404 sur identifiant inconnu | J-2, J-4 | TC-13, TC-14 |
+| S-08 Erreurs de parsing et erreurs internes | 400 ou 500 avec error, jamais 200 | J-5 | TC-16 |
+| S-09 Chargement de l'interface | liste affichée au montage depuis la base | J-2 | TC-17 |
+| S-10 Création depuis l'interface | tâche persistée, bouton « Create task » fonctionnel | J-3 | TC-18 |
+| S-11 Édition depuis l'interface | la bonne tâche est modifiée (identifiant, pas index) | J-2 | TC-19 |
+| S-12 Suppression depuis l'interface | tâche réellement supprimée, confirmée par l'API | J-2 | TC-20 |
+| S-13 Erreur visible dans l'interface | message « Erreur : ... » sous l'action concernée | J-3 | TC-21 |
+| S-14 Conformité d'affichage | priorités Faible / Moyenne / Élevée, libellés français, charte UI | J-2 | TC-22 |
+| S-15 Performance | p95 inférieur à 200 ms, aucune erreur HTTP | J-6 | TC-23 |
+| S-16 Sécurité | entrée invalide rejetée, aucune écriture | J-3 | TC-24 |
+
+### 10.2 Cas de test TC-01 à TC-24
+
+| ID | Exigence / risque / anomalie | Niveau / priorité | Préconditions et données | Étapes | Résultat attendu | Observé / statut / preuve |
+|---|---|---|---|---|---|---|
+| TC-01 | Contrôle du titre (CR-2) - B-01, R-02 | Unitaire / haute | J-3 : title vide, title absent | Appeler `validateTaskPayload()` avec chaque variante | Refus explicite et message, aucune variante acceptée | Non exécuté - prévu séquence 5-6 |
+| TC-02 | Liste des priorités (CR-2) - B-01, H-07 | Unitaire / haute | J-3 : priority « urgent », 1, 42, absente | Appeler `validateTaskPayload()` avec chaque valeur | Refus de toute valeur hors low, medium, high | Non exécuté - prévu séquence 5-6 |
+| TC-03 | Dates serveur (CR-1) - B-03, R-04 | Unitaire / haute | J-3 : payload valide avec createdAt = 2000-01-01 | Appeler `validateTaskPayload()` | Payload accepté et createdAt du client retiré | Non exécuté - prévu séquence 5-6 |
+| TC-04 | Contrôle de la description (CR-2) - B-01 | Unitaire / moyenne | J-3 : description = 42, puis objet | Appeler `validateTaskPayload()` avec chaque variante | Refus explicite dans les deux cas | Non exécuté - prévu séquence 5-6 |
+| TC-05 | Création valide (CR-1) - B-02, R-01 | Intégration / haute | J-2, base sans la tâche de test | `POST /api/tasks` {title: TEST-création, priority: low} | 201, objet avec `_id`, title, priority, createdAt, updatedAt ; GET le confirme | Non exécuté - prévu séquence 5-6 |
+| TC-06 | Création sans titre (CR-2, CR-5) - B-07, B-01 | Intégration / haute | J-3 : title vide | `POST /api/tasks` {title: vide, priority: low} | 400 avec error ; GET montre qu'aucune tâche n'a été créée | Non exécuté - prévu séquence 5-6 |
+| TC-07 | Création avec priorité invalide (CR-2) - B-01 | Intégration / haute | J-3 : priority urgent | `POST /api/tasks` {title: TEST, priority: urgent} | 400 avec error ; aucune création | Non exécuté - prévu séquence 5-6 |
+| TC-08 | Lecture d'une base vide (CR-1) | Intégration / moyenne | J-1 : base vidée | `GET /api/tasks` | 200 et tableau vide | Non exécuté - prévu séquence 5-6 |
+| TC-09 | Lecture de trois tâches (CR-1) | Intégration / haute | J-2 : trois tâches de priorités différentes | `GET /api/tasks` | 200, trois tâches, champs et types conformes, priority en chaîne, dates ISO | Non exécuté - prévu séquence 5-6 |
+| TC-10 | Modification et dates (CR-1) - B-04, R-04 | Intégration / haute | J-2 : identifiant de la deuxième tâche | `PUT /api/tasks/:id` {title: TEST-modifié} après une attente de 2 s | 200, titre modifié, createdAt inchangé, updatedAt postérieur à createdAt | Non exécuté - prévu séquence 5-6 |
+| TC-11 | Modification d'un identifiant inconnu (contrat) - B-05 | Intégration / moyenne | J-4 : identifiant valide mais inexistant | `PUT /api/tasks/:id` {title: TEST-fantôme} | 404 avec error, pas 200 avec null | Non exécuté - prévu séquence 5-6 |
+| TC-12 | Modification avec titre vide (CR-2) - B-07 | Intégration / haute | J-2 : une tâche existante | `PUT /api/tasks/:id` {title: vide} | 400 avec error ; le titre d'origine est conservé | Non exécuté - prévu séquence 5-6 |
+| TC-13 | Suppression réelle (CR-1) | Intégration / haute | J-2 : une tâche existante | `DELETE /api/tasks/:id` puis `GET /api/tasks` | 204 sans corps ; la tâche a disparu de la liste | Non exécuté - prévu séquence 5-6 |
+| TC-14 | Suppression d'un identifiant inconnu (contrat) - B-06, H-04 | Intégration / moyenne | J-4 : identifiant valide mais inexistant | `DELETE /api/tasks/:id` | 404 avec error, pas 204 | Non exécuté - prévu séquence 5-6 |
+| TC-15 | Identifiant mal formé (contrat API) | Intégration / moyenne | J-4 : identifiant abc | PUT puis DELETE sur `/api/tasks/abc` | 400 avec error sur les deux requêtes, aucune écriture | Non exécuté - prévu séquence 5-6 |
+| TC-16 | Erreurs de parsing et erreurs internes (contrat) - B-08, R-03 | Intégration / haute | J-5 : corps tronqué, puis erreur interne provoquée | POST avec corps tronqué, puis requête provoquant une erreur serveur | 400 puis 500, avec une propriété error ; jamais 200 | Non exécuté - prévu séquence 5-6 |
+| TC-17 | Chargement au montage (CR-1) - B-09, R-06 | E2E / haute | J-2 en base, interface fermée | Ouvrir http://localhost:5173 sans aucune action | Les trois tâches sont affichées sans clic | Non exécuté - prévu séquence 5-6 |
+| TC-18 | Création depuis l'interface (CR-1) - B-10, B-11, H-05 | E2E / haute | J-1 : base vide | Saisir une tâche, cliquer « Create task », recharger la page | La tâche apparaît une seule fois et reste après rechargement | Non exécuté - prévu séquence 5-6 |
+| TC-19 | Édition de la bonne tâche (CR-1) - B-13 | E2E / haute | J-2 : trois tâches | Éditer la deuxième tâche, enregistrer, contrôler avec GET | Seule la deuxième tâche est modifiée | Non exécuté - prévu séquence 5-6 |
+| TC-20 | Suppression depuis l'interface (CR-1) - B-14 | E2E / haute | J-2 : trois tâches | Cliquer sur Supprimer pour une tâche, puis contrôler avec GET | La tâche disparaît de la liste et de la base | Non exécuté - prévu séquence 5-6 |
+| TC-21 | Erreur visible (CR-3) - B-15, B-12 | E2E / haute | J-3 : titre vide | Créer une tâche sans titre depuis l'interface | Message « Erreur : ... » affiché et rien n'est ajouté | Non exécuté - prévu séquence 5-6 |
+| TC-22 | Priorités et charte UI (CR-3, CR-4, CR-6) - B-16, B-17 | E2E / moyenne | J-2 : trois priorités | Lire les libellés et les styles de la liste et des boutons | Faible / Moyenne / Élevée, libellés français, police et couleurs de la charte | Non exécuté - prévu séquence 5-6 |
+| TC-23 | Performance de la lecture (PER1, PER2) | Performance / haute | J-6 : 100 tâches | 200 GET /api/tasks, concurrence 10, calcul du p95 | p95 inférieur à 200 ms et 0 erreur HTTP | Non exécuté - prévu séquence 5-6 |
+| TC-24 | Sécurité de la validation (SEC1, SEC2) - B-01 | Sécurité / haute | J-3 : title vide, priority hors liste | Envoyer les deux requêtes, relever la base avant et après | Requêtes rejetées, base inchangée | Non exécuté - prévu séquence 5-6 |
+
+### 10.3 Traçabilité des anomalies B-01 à B-17
+
+| Anomalie | Défaut visé | Cas TC-xx | Risque |
+|---|---|---|---|
+| B-01 | Validation absente côté API : titre, priorité et description acceptés sans contrôle | TC-01, TC-02, TC-04, TC-06, TC-07, TC-24 | R-02 |
+| B-02 | `priority` typé Number alors que l'interface envoie low, medium, high : 500 à la création | TC-05 | R-01 |
+| B-03 | `createdAt` fourni par le client accepté à la création | TC-03 | R-04 |
+| B-04 | PUT écrase `createdAt` et n'actualise pas `updatedAt` | TC-10 | R-04 |
+| B-05 | PUT sur un identifiant inconnu répond 200 avec `null` | TC-11 | R-05 |
+| B-06 | DELETE sur un identifiant inconnu répond 204 | TC-14 | R-05 |
+| B-07 | PUT avec un titre vide répond 200 et efface le titre | TC-06, TC-12 | R-02 |
+| B-08 | Gestionnaire d'erreurs global : erreur de parsing ou interne répond 200 | TC-16 | R-03 |
+| B-09 | Aucun chargement des tâches au montage de l'interface | TC-17 | R-06 |
+| B-10 | Bouton « Create task » de la barre d'outils : recharge la liste au lieu de créer | TC-18 | R-09 |
+| B-11 | Création optimiste : ligne affichée avec un faux `_id`, sans gestion d'erreur ni retour arrière | TC-18 | R-07 |
+| B-12 | Aucune validation dans l'interface avant l'envoi | TC-21 | R-02 |
+| B-13 | PUT envoyé sur l'index de la liste au lieu de l'`_id` | TC-19 | R-07 |
+| B-14 | DELETE remplacé par un GET : la tâche reste en base | TC-20 | R-07 |
+| B-15 | Aucun message de succès ou d'erreur exploitable sous l'action | TC-21 | R-08 |
+| B-16 | Priorités affichées en brut et libellés en anglais | TC-22 | R-09 |
+| B-17 | Style non conforme à la charte : Times 12 px, boutons verts | TC-22 | R-09 |
+
+Bilan : 17 anomalies sur 17 sont couvertes par au moins un cas, sans doublon inutile ; la condition « terminé quand chaque anomalie B-xx a au moins un cas TC-xx associé » est remplie. Cinq cas ne visent aucune anomalie et servent de contrôle de non-régression du contrat : TC-08 et TC-09 (lecture), TC-13 (suppression réelle), TC-15 (identifiant mal formé) et TC-23 (performance).
+
+## 11. Correspondance avec le rapport
 
 | Bloc de ce document | Chapitre du rapport (`Doc/Rapport.docx`) | État dans le rapport |
 |---|---|---|
@@ -233,11 +313,12 @@ La séquence est rejouée **à l'identique** après chaque correction (section 8
 | §9.1 Critères d'entrée | 4.6 (tableau 4.6) | Déjà rédigé |
 | §9.2 Critères de sortie et seuils | 4.6 (tableau 4.6) | Déjà rédigé |
 | §9.3 Règles de conduite | 4.6 (fin de chapitre) | Déjà rédigé |
-| - (matière : §3.1, §7, §9.2) | 5.4 Scénarios CRUD, erreurs et limites | Écrit : scénarios S-01 à S-16 |
-| - (matière : §7 jeux J-1 à J-6, §9.2 seuils) | 5.5 Cas TC-xx et conditions de réussite | Écrit : TC-01 à TC-24, au moins un cas par anomalie B-01 à B-17 |
-| §10 Cette table | - | Reste dans ce fichier (table de travail) |
-| §11 Résultats | 6.3 à 6.8 puis 7 | À remplir après les tests (issues 5 à 8) |
+| §10.1 Scénarios S-01 à S-16 | 5.4 Scénarios CRUD, erreurs et limites | Écrit et repris ici à l'identique |
+| §10.2 Cas TC-01 à TC-24 | 5.5 Cas de test détaillés et conditions de réussite | Écrit et repris ici à l'identique |
+| §10.3 Traçabilité B-01 à B-17 | 7 Tableau de traçabilité | Écrit ici ; à reporter dans la section 7 du rapport avec les résultats |
+| §11 Cette table | - | Reste dans ce fichier (table de travail) |
+| §12 Résultats | 6.3 à 6.8 puis 7 | À remplir après les tests (issues 5 à 8) |
 
-## 11. Résultats
+## 12. Résultats
 
 À remplir à la fin de l'étape 4, une fois les tests implémentés (issues 5 à 8) : commandes exécutées, date, version testée, nombre de cas réussis / échoués / bloqués, échecs expliqués par leur anomalie, couverture mesurée et limites.
