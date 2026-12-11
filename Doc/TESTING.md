@@ -218,7 +218,7 @@ La séquence est rejouée **à l'identique** après chaque correction (section 8
 
 Les scénarios regroupent les cas de même nature (§10.1) ; le tableau du §10.2 donne un cas par ligne, avec l'exigence et le risque visés, l'anomalie liée, le niveau et la priorité, les préconditions et les données, les étapes, le résultat attendu, puis les colonnes prévues pour l'observé, le statut et la preuve. Le §10.3 clôt la condition de sortie : chaque anomalie B-01 à B-17 est reliée à au moins un cas TC-xx.
 
-Ces tableaux reprennent à l'identique les tableaux 5.4 et 5.5 du rapport : ce document est le miroir de travail du chapitre 5, le rapport reste la source de vérité. Tous les cas sont au statut **non exécuté** tant que les tests ne sont pas implémentés (issues 5 à 8) ; aucun ne peut être déclaré réussi sans une exécution datée et sa preuve.
+Ces tableaux reprennent à l'identique les tableaux 5.4 et 5.5 du rapport : ce document est le miroir de travail du chapitre 5, le rapport reste la source de vérité. Tous les cas restent au statut **non exécuté** tant qu'aucun test ne les exécute (issues 5 à 8), à l'exception des cas unitaires exécutés le 11 décembre 2026 (§12.1) ; aucun cas ne peut être déclaré réussi sans une exécution datée et sa preuve.
 
 ### 10.1 Scénarios S-01 à S-16
 
@@ -245,10 +245,10 @@ Ces tableaux reprennent à l'identique les tableaux 5.4 et 5.5 du rapport : ce d
 
 | ID | Exigence / risque / anomalie | Niveau / priorité | Préconditions et données | Étapes | Résultat attendu | Observé / statut / preuve |
 |---|---|---|---|---|---|---|
-| TC-01 | Contrôle du titre (CR-2) - B-01, R-02 | Unitaire / haute | J-3 : title vide, title absent | Appeler `validateTaskPayload()` avec chaque variante | Refus explicite et message, aucune variante acceptée | Non exécuté - prévu séquence 5-6 |
-| TC-02 | Liste des priorités (CR-2) - B-01, H-07 | Unitaire / haute | J-3 : priority « urgent », 1, 42, absente | Appeler `validateTaskPayload()` avec chaque valeur | Refus de toute valeur hors low, medium, high | Non exécuté - prévu séquence 5-6 |
+| TC-01 | Contrôle du titre (CR-2) - B-01, R-02 | Unitaire / haute | J-3 : title vide, title absent | Appeler `validateTaskPayload()` avec chaque variante | Refus explicite et message, aucune variante acceptée | Échec (B-01) : les trois variantes acceptées - `npm test`, 11.12.2026 |
+| TC-02 | Liste des priorités (CR-2) - B-01, H-07 | Unitaire / haute | J-3 : priority « urgent », 1, 42, absente | Appeler `validateTaskPayload()` avec chaque valeur | Refus de toute valeur hors low, medium, high | Échec (B-01) : les quatre valeurs acceptées - `npm test`, 11.12.2026 |
 | TC-03 | Dates serveur (CR-1) - B-03, R-04 | Unitaire / haute | J-3 : payload valide avec createdAt = 2000-01-01 | Appeler `validateTaskPayload()` | Payload accepté et createdAt du client retiré | Non exécuté - prévu séquence 5-6 |
-| TC-04 | Contrôle de la description (CR-2) - B-01 | Unitaire / moyenne | J-3 : description = 42, puis objet | Appeler `validateTaskPayload()` avec chaque variante | Refus explicite dans les deux cas | Non exécuté - prévu séquence 5-6 |
+| TC-04 | Contrôle de la description (CR-2) - B-01 | Unitaire / moyenne | J-3 : description = 42, puis objet | Appeler `validateTaskPayload()` avec chaque variante | Refus explicite dans les deux cas | Échec (B-01) : les deux variantes acceptées - `npm test`, 11.12.2026 |
 | TC-05 | Création valide (CR-1) - B-02, R-01 | Intégration / haute | J-2, base sans la tâche de test | `POST /api/tasks` {title: TEST-création, priority: low} | 201, objet avec `_id`, title, priority, createdAt, updatedAt ; GET le confirme | Non exécuté - prévu séquence 5-6 |
 | TC-06 | Création sans titre (CR-2, CR-5) - B-07, B-01 | Intégration / haute | J-3 : title vide | `POST /api/tasks` {title: vide, priority: low} | 400 avec error ; GET montre qu'aucune tâche n'a été créée | Non exécuté - prévu séquence 5-6 |
 | TC-07 | Création avec priorité invalide (CR-2) - B-01 | Intégration / haute | J-3 : priority urgent | `POST /api/tasks` {title: TEST, priority: urgent} | 400 avec error ; aucune création | Non exécuté - prévu séquence 5-6 |
@@ -317,8 +317,31 @@ Bilan : 17 anomalies sur 17 sont couvertes par au moins un cas, sans doublon inu
 | §10.2 Cas TC-01 à TC-24 | 5.5 Cas de test détaillés et conditions de réussite | Écrit et repris ici à l'identique |
 | §10.3 Traçabilité B-01 à B-17 | 7 Tableau de traçabilité | Écrit ici ; à reporter dans la section 7 du rapport avec les résultats |
 | §11 Cette table | - | Reste dans ce fichier (table de travail) |
-| §12 Résultats | 6.3 à 6.8 puis 7 | À remplir après les tests (issues 5 à 8) |
+| §12 Résultats | 6.3 à 6.8 puis 7 | En cours : §12.1 tests unitaires exécutés (6 réussis, 8 échoués, B-01) |
 
 ## 12. Résultats
 
-À remplir à la fin de l'étape 4, une fois les tests implémentés (issues 5 à 8) : commandes exécutées, date, version testée, nombre de cas réussis / échoués / bloqués, échecs expliqués par leur anomalie, couverture mesurée et limites.
+À compléter au fil des issues 5 à 8 : commandes exécutées, date, version testée, nombre de cas réussis / échoués / bloqués, échecs expliqués par leur anomalie, couverture mesurée et limites.
+
+### 12.1 Tests unitaires de la validation - 11 décembre 2026
+
+Version testée : commit `aa739ff` plus les modifications non commitées de l'arbre de travail. Commande, depuis `backend/` : `npm test` (soit `node --test`). Aucun accès à MongoDB, à HTTP ni à l'interface : le fichier `backend/test/validation.test.js` n'importe que `src/utils/validation.js`.
+
+| Indicateur | Valeur |
+|---|---|
+| Tests exécutés | 14, en 3 suites (titre, priorité, description) |
+| Réussis | 6 |
+| Échoués | 8 |
+| Durée | 0,13 s |
+
+Les 6 tests réussis sont les acceptations : titre valide, priorités `low`, `medium` et `high`, description absente ou vide. La fonction accepte donc ce qu'elle doit accepter, mais elle accepte aussi tout le reste. Les 8 échecs ont la même cause, l'anomalie **B-01** : `validateTaskPayload()` renvoie `true` sans aucun contrôle, donc aucun refus exigé par CR-2 ne se produit.
+
+| Cas | Attendu | Observé | Statut |
+|---|---|---|---|
+| TC-01 | refus d'un titre vide, fait d'espaces ou absent | accepté dans les trois cas | Échec (B-01) |
+| TC-02 | refus de toute priorité hors `low`, `medium`, `high` | accepté pour `urgent`, `1`, `42` et l'absence de priorité | Échec (B-01) |
+| TC-04 | refus d'une description non-chaîne | accepté pour `42` et pour un objet | Échec (B-01) |
+
+Preuve conservée hors dépôt : sortie complète de `npm test` du 11 décembre 2026 (`.local/preuve-tests-unitaires-2026-12-11.txt`, code de sortie 1) ; seuls la commande et les chiffres sont recopiés ici.
+
+Limites : TC-03 (retrait d'un `createdAt` fourni par le client) n'est pas encore couvert par un test unitaire, car le contrôle attendu se situe dans la route et non dans la seule fonction de validation ; les tests d'intégration, E2E, performance et sécurité ne sont pas encore écrits, donc aucun résultat n'existe pour eux.
